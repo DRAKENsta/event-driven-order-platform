@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ordersaga.local/schemas/event-envelope.json",
+  "title": "EventEnvelope",
+  "type": "object",
+  "required": ["eventId", "eventType", "aggregateId", "correlationId", "occurredAt", "schemaVersion", "payload"],
+  "properties": {
+    "eventId": { "type": "string", "format": "uuid" },
+    "eventType": { "type": "string" },
+    "aggregateId": { "type": "string" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "causationId": { "type": ["string", "null"], "format": "uuid" },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "schemaVersion": { "type": "integer", "minimum": 1 },
+    "payload": { "type": "object" }
+  }
+}

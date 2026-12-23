@@ -1,0 +1,7 @@
+aws_region    = "us-east-1"
+project       = "order-saga"
+environment   = "demo"
+db_username   = "ordersaga"
+db_password   = "replace-with-a-strong-secret"
+desired_count = 1
+image_tag     = "latest"

@@ -1,0 +1,10 @@
+.git
+.github
+**/.idea
+**/*.iml
+**/target
+**/.terraform
+**/*.tfstate*
+docs
+load-tests/results
+README.md
