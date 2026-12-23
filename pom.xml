@@ -10,10 +10,10 @@
   </parent>
 
   <groupId>com.ordersaga</groupId>
-  <artifactId>order-saga-platform</artifactId>
+  <artifactId>event-driven-order-platform</artifactId>
   <version>1.0.0-SNAPSHOT</version>
   <packaging>pom</packaging>
-  <name>Order Saga Platform</name>
+  <name>Event-Driven Order Platform</name>
   <description>Event-driven order and payments platform with Kafka, transactional outbox, and saga compensation.</description>
 
   <modules>

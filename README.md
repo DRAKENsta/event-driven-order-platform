@@ -1,4 +1,4 @@
-# Order Saga Platform
+# Event-Driven Order Platform
 
 Event-driven order and payments platform built as a single, interview-depth backend system: four Spring Boot services, Kafka in KRaft mode, an orchestrated saga with compensation, transactional outbox, idempotent consumers, dead-letter replay, and a local observability stack.
 
