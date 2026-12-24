@@ -43,6 +43,8 @@ jobs:
           cache-dependency-path: dashboard/package-lock.json
       - name: Install
         run: npm ci
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
       - name: Unit tests
         run: npm test -- --watch=false
       - name: Production build
