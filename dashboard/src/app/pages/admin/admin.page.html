@@ -1,0 +1,97 @@
+<div class="page-header">
+  <div>
+    <h1>Operations</h1>
+    <p>Recent orders, saga failures, and dead-letter messages across the four services.</p>
+  </div>
+  <button mat-stroked-button type="button" (click)="reload()">Refresh</button>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<section class="panel">
+  <h2>Recent orders</h2>
+  <table mat-table [dataSource]="orders()">
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell *matHeaderCellDef>Placed</th>
+      <td mat-cell *matCellDef="let order">{{ order.createdAt | date: 'short' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="customerId">
+      <th mat-header-cell *matHeaderCellDef>Customer</th>
+      <td mat-cell *matCellDef="let order">{{ order.customerId }}</td>
+    </ng-container>
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let order">
+        <span class="status" [class]="'status status-' + order.status">{{ order.status }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="totalAmount">
+      <th mat-header-cell *matHeaderCellDef>Total</th>
+      <td mat-cell *matCellDef="let order">{{ order.totalAmount | number: '1.2-2' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="open">
+      <th mat-header-cell *matHeaderCellDef></th>
+      <td mat-cell *matCellDef="let order">
+        <a mat-button [routerLink]="['/orders', order.id]">Saga</a>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="orderColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: orderColumns"></tr>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>Failures</h2>
+  @if (failures().length === 0) {
+    <p class="empty">No cancelled orders in the latest page.</p>
+  } @else {
+    <ul>
+      @for (order of failures(); track order.id) {
+        <li>
+          <a [routerLink]="['/orders', order.id]">{{ order.id }}</a>
+          · {{ order.customerId }} · {{ order.failureReason || 'Cancelled' }}
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<section class="panel">
+  <h2>Dead-letter messages</h2>
+  @if (dlt().length === 0) {
+    <p class="empty">No dead-letter messages.</p>
+  } @else {
+    <table mat-table [dataSource]="dlt()">
+      <ng-container matColumnDef="service">
+        <th mat-header-cell *matHeaderCellDef>Service</th>
+        <td mat-cell *matCellDef="let row">{{ row.service }}</td>
+      </ng-container>
+      <ng-container matColumnDef="originalTopic">
+        <th mat-header-cell *matHeaderCellDef>Topic</th>
+        <td mat-cell *matCellDef="let row">{{ row.originalTopic }}</td>
+      </ng-container>
+      <ng-container matColumnDef="receivedAt">
+        <th mat-header-cell *matHeaderCellDef>Received</th>
+        <td mat-cell *matCellDef="let row">{{ row.receivedAt | date: 'short' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="exceptionMessage">
+        <th mat-header-cell *matHeaderCellDef>Error</th>
+        <td mat-cell *matCellDef="let row" class="error-cell">{{ row.exceptionMessage }}</td>
+      </ng-container>
+      <ng-container matColumnDef="replay">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.replayedAt) {
+            <span class="empty">Replayed</span>
+          } @else {
+            <button mat-button type="button" (click)="replay(row)">Replay</button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="dltColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: dltColumns"></tr>
+    </table>
+  }
+</section>

@@ -69,23 +69,49 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public OrderResponse get(UUID id) {
-    return orderRepository
-        .findById(id)
-        .map(OrderResponse::from)
-        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+    return get(id, null);
+  }
+
+  @Transactional(readOnly = true)
+  public OrderResponse get(UUID id, String customerId) {
+    CustomerOrder order =
+        orderRepository
+            .findById(id)
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+    if (customerId != null && !customerId.equals(order.getCustomerId())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found");
+    }
+    return OrderResponse.from(order);
   }
 
   @Transactional(readOnly = true)
   public Page<OrderResponse> list(OrderStatus status, Pageable pageable) {
-    Page<CustomerOrder> page =
-        status == null
-            ? orderRepository.findAll(pageable)
-            : orderRepository.findByStatus(status, pageable);
+    return list(status, pageable, null);
+  }
+
+  @Transactional(readOnly = true)
+  public Page<OrderResponse> list(OrderStatus status, Pageable pageable, String customerId) {
+    Page<CustomerOrder> page;
+    if (customerId == null) {
+      page =
+          status == null
+              ? orderRepository.findAll(pageable)
+              : orderRepository.findByStatus(status, pageable);
+    } else {
+      page =
+          status == null
+              ? orderRepository.findByCustomerId(customerId, pageable)
+              : orderRepository.findByCustomerIdAndStatus(customerId, status, pageable);
+    }
     return page.map(OrderResponse::from);
   }
 
   private IdempotentResult createNew(
       CreateOrderRequest request, String idempotencyKey, String hash) {
+    if (request.customerId() == null || request.customerId().isBlank()) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "customerId is required");
+    }
     Instant now = Instant.now();
     CustomerOrder order = new CustomerOrder();
     order.setId(UUID.randomUUID());
@@ -149,6 +175,34 @@ public class OrderService {
     persistIdempotency(idempotencyKey, hash, order.getId(), response);
     MDC.put("orderId", order.getId().toString());
     return new IdempotentResult(HttpStatus.CREATED.value(), response, false);
+  }
+
+  @Transactional
+  public IdempotentResult create(
+      CreateOrderRequest request, String idempotencyKey, String ownerCustomerId) {
+    if (ownerCustomerId != null && !ownerCustomerId.isBlank()) {
+      getOwnedReplay(idempotencyKey, ownerCustomerId);
+    }
+    return create(request, idempotencyKey);
+  }
+
+  private void getOwnedReplay(String idempotencyKey, String ownerCustomerId) {
+    idempotencyRecordRepository
+        .findById(idempotencyKey)
+        .ifPresent(
+            existing -> {
+              CustomerOrder order =
+                  orderRepository
+                      .findById(existing.getOrderId())
+                      .orElseThrow(
+                          () ->
+                              new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+              if (!ownerCustomerId.equals(order.getCustomerId())) {
+                throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Idempotency-Key was reused with a different request body");
+              }
+            });
   }
 
   private IdempotentResult replayOrConflict(IdempotencyRecord existing, String hash) {

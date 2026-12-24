@@ -43,6 +43,7 @@ class InventoryMessagingIT {
   static void extraProperties(DynamicPropertyRegistry registry) {
     registry.add("management.tracing.enabled", () -> "false");
     registry.add("platform.outbox.poll-interval-ms", () -> "100");
+    registry.add("platform.security.enabled", () -> "false");
   }
 
   @Autowired KafkaTemplate<String, String> kafkaTemplate;

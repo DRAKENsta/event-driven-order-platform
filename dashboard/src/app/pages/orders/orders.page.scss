@@ -1,0 +1,27 @@
+.place {
+  margin-bottom: 1rem;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+h2 {
+  margin: 0 0 0.85rem;
+  font-size: 1.05rem;
+}
+
+.error {
+  color: #9b1c1c;
+}
+
+.empty {
+  color: #526072;
+}
+
+table {
+  width: 100%;
+}

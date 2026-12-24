@@ -1,0 +1,32 @@
+.panel {
+  margin-bottom: 1rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+table {
+  width: 100%;
+}
+
+.error {
+  color: #9b1c1c;
+}
+
+.empty {
+  color: #526072;
+}
+
+.error-cell {
+  max-width: 28rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+li a {
+  color: #0b57d0;
+  text-decoration: none;
+}

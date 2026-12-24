@@ -8,5 +8,9 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
   List<Notification> findByOrderIdOrderByCreatedAtAsc(UUID orderId);
 
+  List<Notification> findByCustomerIdOrderByCreatedAtDesc(String customerId);
+
+  List<Notification> findByCustomerIdAndOrderIdOrderByCreatedAtAsc(String customerId, UUID orderId);
+
   boolean existsByOrderIdAndTemplate(UUID orderId, String template);
 }

@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,12 +25,14 @@ public class InventoryController {
   }
 
   @GetMapping
+  @PreAuthorize("hasAnyRole('customer','admin')")
   @Operation(summary = "List stock levels")
   public List<StockView> list() {
     return itemRepository.findAll().stream().map(StockView::from).toList();
   }
 
   @GetMapping("/{sku}")
+  @PreAuthorize("hasAnyRole('customer','admin')")
   @Operation(summary = "Get stock for a SKU")
   public StockView get(@PathVariable String sku) {
     InventoryItem item =

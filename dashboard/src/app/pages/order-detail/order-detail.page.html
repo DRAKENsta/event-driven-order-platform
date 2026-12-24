@@ -1,0 +1,46 @@
+<a mat-button routerLink="/orders">Back to orders</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (order(); as current) {
+  <div class="page-header">
+    <div>
+      <h1>Order {{ current.id }}</h1>
+      <p>Customer {{ current.customerId }} · placed {{ current.createdAt | date: 'medium' }}</p>
+    </div>
+    <span class="status" [class]="'status status-' + current.status">{{ current.status }}</span>
+  </div>
+
+  <section class="grid">
+    <article class="panel">
+      <h2>Saga</h2>
+      @if (saga(); as sagaState) {
+        <p>
+          State
+          <span class="status" [class]="'status status-' + sagaState.state">{{ sagaState.state }}</span>
+        </p>
+        <p class="muted">Updated {{ sagaState.updatedAt | date: 'medium' }}</p>
+        @if (sagaState.failureReason) {
+          <p class="error">{{ sagaState.failureReason }}</p>
+        }
+      } @else {
+        <p class="muted">Waiting for saga state…</p>
+      }
+    </article>
+
+    <article class="panel">
+      <h2>Items</h2>
+      <ul>
+        @for (item of current.items; track item.sku) {
+          <li>{{ item.quantity }} × {{ item.sku }} · {{ item.unitPrice | number: '1.2-2' }} {{ current.currency }}</li>
+        }
+      </ul>
+      <p><strong>Total {{ current.totalAmount | number: '1.2-2' }} {{ current.currency }}</strong></p>
+      @if (current.failureReason) {
+        <p class="error">{{ current.failureReason }}</p>
+      }
+    </article>
+  </section>
+}

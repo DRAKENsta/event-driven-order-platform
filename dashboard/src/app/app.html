@@ -1,0 +1,21 @@
+<mat-toolbar class="topbar">
+  <a routerLink="/orders" class="brand">Order Platform</a>
+  <nav>
+    @if (authenticated()) {
+      <a mat-button routerLink="/orders" routerLinkActive="active">Orders</a>
+      @if (admin()) {
+        <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    }
+  </nav>
+  <span class="spacer"></span>
+  @if (authenticated()) {
+    <span class="user">{{ username() }}</span>
+    <button mat-button type="button" (click)="logout()">Sign out</button>
+  } @else {
+    <button mat-flat-button type="button" (click)="login()">Sign in</button>
+  }
+</mat-toolbar>
+<main>
+  <router-outlet />
+</main>

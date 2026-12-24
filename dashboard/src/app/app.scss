@@ -1,0 +1,47 @@
+.topbar {
+  gap: 0.5rem;
+  background: #10233f;
+  color: #f4f7fb;
+  flex-wrap: wrap;
+  height: auto;
+  min-height: 64px;
+  padding-block: 0.35rem;
+}
+
+.topbar a,
+.topbar button,
+.topbar .user {
+  color: #f4f7fb;
+}
+
+.brand {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  margin-right: 0.75rem;
+}
+
+nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user {
+  margin-right: 0.5rem;
+  opacity: 0.9;
+}
+
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.active {
+  background: rgba(255, 255, 255, 0.12);
+}

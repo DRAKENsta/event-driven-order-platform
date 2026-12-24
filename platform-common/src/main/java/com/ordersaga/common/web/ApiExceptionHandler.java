@@ -7,11 +7,14 @@ import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -50,6 +53,23 @@ public class ApiExceptionHandler {
   public ProblemDetail handleIllegalArgument(
       IllegalArgumentException ex, HttpServletRequest request) {
     return problem(HttpStatus.BAD_REQUEST, "Invalid request", ex.getMessage(), request);
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+    return problem(
+        HttpStatus.FORBIDDEN, "Forbidden", "Insufficient role for this operation", request);
+  }
+
+  @ExceptionHandler(AuthenticationException.class)
+  public ProblemDetail handleAuthentication(
+      AuthenticationException ex, HttpServletRequest request) {
+    return problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "Authentication is required", request);
+  }
+
+  @ExceptionHandler(NoResourceFoundException.class)
+  public ProblemDetail handleMissing(NoResourceFoundException ex, HttpServletRequest request) {
+    return problem(HttpStatus.NOT_FOUND, "Not found", "No handler for this path", request);
   }
 
   @ExceptionHandler(Exception.class)

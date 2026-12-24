@@ -28,6 +28,12 @@ spring:
       write-dates-as-timestamps: false
   lifecycle:
     timeout-per-shutdown-phase: 30s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/orders}
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/orders/protocol/openid-connect/certs}
 
 server:
   port: ${SERVER_PORT:8081}
@@ -75,9 +81,13 @@ platform:
   saga:
     timeout-ms: 60000
     sweep-interval-ms: 5000
+  security:
+    enabled: ${PLATFORM_SECURITY_ENABLED:true}
+    cors-origins: ${PLATFORM_CORS_ORIGINS:http://localhost:4200}
 
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+

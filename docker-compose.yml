@@ -43,6 +43,33 @@ services:
       retries: 20
       start_period: 20s
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2.5
+    command: ["start-dev", "--import-realm", "--http-port=8080"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_STRICT: "false"
+    ports:
+      - "8180:8080"
+    volumes:
+      - ./docker/keycloak/orders-realm.json:/opt/keycloak/data/import/orders-realm.json:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          '{ printf "HEAD /health/ready HTTP/1.0\\r\\n\\r\\n" >&0; grep "HTTP/1.0 200"; } 0<>/dev/tcp/localhost/9000',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     ports:
@@ -116,10 +143,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: ordersaga
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/orders
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/orders/protocol/openid-connect/certs
+      PLATFORM_CORS_ORIGINS: http://localhost:4200
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
@@ -145,10 +177,15 @@ services:
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
       PAYMENT_FAILURE_RATE: "0.0"
       PAYMENT_LATENCY_MS: "40"
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/orders
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/orders/protocol/openid-connect/certs
+      PLATFORM_CORS_ORIGINS: http://localhost:4200
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
@@ -172,10 +209,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: ordersaga
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/orders
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/orders/protocol/openid-connect/certs
+      PLATFORM_CORS_ORIGINS: http://localhost:4200
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
@@ -199,10 +241,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: ordersaga
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/orders
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/orders/protocol/openid-connect/certs
+      PLATFORM_CORS_ORIGINS: http://localhost:4200
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
+        condition: service_healthy
+      keycloak:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health"]
@@ -210,6 +257,18 @@ services:
       timeout: 5s
       retries: 20
       start_period: 40s
+
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      order-service:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
 
 volumes:
   postgres-data:

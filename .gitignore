@@ -18,3 +18,7 @@ override.tf
 load-tests/results/*
 !load-tests/results/summary.json
 !load-tests/results/k6-stdout.txt
+dashboard/node_modules/
+dashboard/dist/
+dashboard/.angular/
+dashboard/coverage/

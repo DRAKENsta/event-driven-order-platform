@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 public record CreateOrderRequest(
-    @NotBlank @Size(max = 64) String customerId,
+    @Size(max = 64) String customerId,
     @NotBlank @Size(min = 3, max = 3) String currency,
     @NotEmpty @Valid List<Item> items) {
 

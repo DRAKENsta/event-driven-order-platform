@@ -34,25 +34,57 @@ export const options = {
 };
 
 const BASE = __ENV.ORDER_URL || "http://localhost:8081";
+const KEYCLOAK = __ENV.KEYCLOAK_URL || "http://localhost:8180";
+const CLIENT_ID = __ENV.KEYCLOAK_CLIENT_ID || "order-cli";
+const USERNAME = __ENV.KEYCLOAK_USERNAME || "customer";
+const PASSWORD = __ENV.KEYCLOAK_PASSWORD || "Customer123!";
 
-function placeOrder(tag) {
+export function setup() {
+  const tokenResponse = http.post(
+    `${KEYCLOAK}/realms/orders/protocol/openid-connect/token`,
+    {
+      grant_type: "password",
+      client_id: CLIENT_ID,
+      username: USERNAME,
+      password: PASSWORD,
+    },
+    { tags: { name: "POST /realms/orders/protocol/openid-connect/token" } },
+  );
+  const ok = check(tokenResponse, {
+    "token issued": (r) => r.status === 200 && !!r.json("access_token"),
+  });
+  if (!ok) {
+    throw new Error(`Keycloak token request failed: HTTP ${tokenResponse.status} ${tokenResponse.body}`);
+  }
+  return { token: tokenResponse.json("access_token") };
+}
+
+function authHeaders(token, extra) {
+  return Object.assign(
+    {
+      Authorization: `Bearer ${token}`,
+    },
+    extra || {},
+  );
+}
+
+function placeOrder(tag, token) {
   const key = `k6-${tag}-${__VU}-${__ITER}-${Date.now()}`;
   const payload = JSON.stringify({
-    customerId: `cust-${__VU}`,
     currency: "USD",
     items: [{ sku: "SKU-WIDGET", quantity: 1, unitPrice: 19.99 }],
   });
   return http.post(`${BASE}/api/v1/orders`, payload, {
-    headers: {
+    headers: authHeaders(token, {
       "Content-Type": "application/json",
       "Idempotency-Key": key,
-    },
+    }),
     tags: { name: "POST /api/v1/orders" },
   });
 }
 
-export function acceptOrder() {
-  const created = placeOrder("accept");
+export function acceptOrder(data) {
+  const created = placeOrder("accept", data.token);
   postDuration.add(created.timings.duration);
   const accepted = check(created, {
     "order accepted": (r) => r.status === 201 || r.status === 200,
@@ -62,9 +94,9 @@ export function acceptOrder() {
   }
 }
 
-export function completeSaga() {
+export function completeSaga(data) {
   const started = Date.now();
-  const created = placeOrder("saga");
+  const created = placeOrder("saga", data.token);
   postDuration.add(created.timings.duration);
   const accepted = check(created, {
     "order accepted": (r) => r.status === 201 || r.status === 200,
@@ -78,6 +110,7 @@ export function completeSaga() {
   let status = "PENDING";
   for (let i = 0; i < 80; i++) {
     const current = http.get(`${BASE}/api/v1/orders/${orderId}`, {
+      headers: authHeaders(data.token),
       tags: { name: "GET /api/v1/orders/{id}" },
     });
     status = current.json("status");

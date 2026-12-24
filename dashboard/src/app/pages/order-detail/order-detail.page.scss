@@ -1,0 +1,23 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+
+.muted {
+  color: #526072;
+}
+
+.error {
+  color: #9b1c1c;
+}
+
+ul {
+  padding-left: 1.1rem;
+}

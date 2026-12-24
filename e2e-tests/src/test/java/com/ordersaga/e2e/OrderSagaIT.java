@@ -213,6 +213,7 @@ class OrderSagaIT {
             "--spring.kafka.bootstrap-servers=" + kafka.getBootstrapServers(),
             "--management.tracing.enabled=false",
             "--platform.outbox.poll-interval-ms=100",
+            "--platform.security.enabled=false",
             "--payment.gateway.latency-ms=0");
     builder.redirectErrorStream(true);
     builder.redirectOutput(log.toFile());

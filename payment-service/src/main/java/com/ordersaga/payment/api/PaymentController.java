@@ -14,6 +14,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -38,6 +39,7 @@ public class PaymentController {
   }
 
   @GetMapping("/payments/by-order/{orderId}")
+  @PreAuthorize("hasAnyRole('customer','admin')")
   @Operation(summary = "Get payment for an order")
   public PaymentView getByOrder(@PathVariable UUID orderId) {
     Payment payment =
@@ -49,12 +51,14 @@ public class PaymentController {
   }
 
   @GetMapping("/admin/gateway")
+  @PreAuthorize("hasRole('admin')")
   @Operation(summary = "Read simulated gateway settings")
   public GatewayView gateway() {
     return GatewayView.from(gatewayProperties);
   }
 
   @PutMapping("/admin/gateway")
+  @PreAuthorize("hasRole('admin')")
   @Operation(summary = "Update simulated gateway failure rate and latency")
   public GatewayView updateGateway(@Valid @RequestBody GatewayUpdate update) {
     if (update.failureRate() != null) {

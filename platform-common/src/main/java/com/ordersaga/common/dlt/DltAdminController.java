@@ -7,6 +7,7 @@ import java.util.concurrent.TimeUnit;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,12 +32,14 @@ public class DltAdminController {
   }
 
   @GetMapping
+  @PreAuthorize("hasRole('admin')")
   public List<DltMessageView> list() {
     return repository.findAllByOrderByReceivedAtDesc().stream().map(DltMessageView::from).toList();
   }
 
   @PostMapping("/{id}/replay")
   @ResponseStatus(HttpStatus.ACCEPTED)
+  @PreAuthorize("hasRole('admin')")
   @Transactional
   public DltMessageView replay(@PathVariable UUID id) {
     DltMessage message =
